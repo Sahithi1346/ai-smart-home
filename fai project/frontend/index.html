@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home AI Planner</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body>
+    <div class="background-glow"></div>
+
+    <div class="dashboard-wrapper">
+        <header class="main-header">
+            <div class="header-left">
+                <div class="app-icon"><i class="ph ph-sparkle"></i></div>
+                <div class="app-title">
+                    <h1>AI Smart Home Planner</h1>
+                    <p>Goal-Based Intelligent Agent</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <nav class="nav-steps">
+                    <span class="step"><i class="ph ph-house"></i> Perceive</span>
+                    <span class="arrow">&rarr;</span>
+                    <span class="step">Plan</span>
+                    <span class="arrow">&rarr;</span>
+                    <span class="step">Act</span>
+                </nav>
+                <button id="theme-toggle" class="icon-btn theme-toggle-btn" title="Toggle Light/Dark Mode"
+                    onclick="toggleTheme()">
+                    <i class="ph ph-sun"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <!-- Left Column: Environment State -->
+            <section class="col col-left">
+                <div class="section-label">ENVIRONMENT STATE</div>
+
+                <!-- Initial State Card -->
+                <div class="card state-card" id="initial-state-card">
+                    <div class="card-header">S₀ — INITIAL STATE</div>
+                    <div class="state-controls">
+                        <div class="control-row">
+                            <label><i class="ph ph-thermometer icon icon-amber"></i> Temperature</label>
+                            <div class="temp-picker">
+                                <button class="temp-btn" onclick="changeTemp('curr', 'down')">-</button>
+                                <span id="curr-temp-display">32&deg;C</span>
+                                <button class="temp-btn" onclick="changeTemp('curr', 'up')">+</button>
+                            </div>
+                        </div>
+                        <div class="control-row">
+                            <label><i class="ph ph-waves icon icon-cyan"></i> AC</label>
+                            <select id="curr-ac" class="custom-select" onchange="updateInsights()">
+                                <option value="OFF">OFF</option>
+                                <option value="ON">ON</option>
+                            </select>
+                        </div>
+                        <div class="control-row">
+                            <label><i class="ph ph-lightbulb icon icon-blue"></i> Light</label>
+                            <select id="curr-light" class="custom-select" onchange="updateInsights()">
+                                <option value="OFF">OFF</option>
+                                <option value="ON">ON</option>
+                            </select>
+                        </div>
+                        <div class="control-row">
+                            <label><i class="ph ph-sun-dim icon icon-yellow"></i> Curtain</label>
+                            <select id="curr-curtain" class="custom-select" onchange="updateInsights()">
+                                <option value="CLOSED">CLOSED</option>
+                                <option value="OPEN" selected>OPEN</option>
+                            </select>
+                        </div>
+                        <div class="control-row">
+                            <label><i class="ph ph-fan icon icon-teal"></i> Fan</label>
+                            <select id="curr-fan" class="custom-select" onchange="updateInsights()">
+                                <option value="OFF">OFF</option>
+                                <option value="LOW">LOW</option>
+                                <option value="MEDIUM">MEDIUM</option>
+                                <option value="HIGH">HIGH</option>
+                            </select>
+                        </div>
+                        <div class="control-row">
+                            <label><i class="ph ph-timer icon icon-grey"></i> Time</label>
+                            <select id="curr-time" class="custom-select" onchange="updateInsights()">
+                                <option value="Morning">Morning</option>
+                                <option value="Afternoon">Afternoon</option>
+                                <option value="Evening" selected>Evening</option>
+                                <option value="Night">Night</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goal State Card -->
+                <div class="card state-card" id="goal-state-card">
+                    <div class="card-header">S_G — GOAL STATE</div>
+                    <div class="state-controls">
+                        <div class="control-row">
+                            <label><i class="ph ph-thermometer icon icon-amber"></i> Temperature</label>
+                            <div class="temp-picker">
+                                <button class="temp-btn" onclick="changeTemp('goal', 'down')">-</button>
+                                <span id="goal-temp-display">24&deg;C</span>
+                                <button class="temp-btn" onclick="changeTemp('goal', 'up')">+</button>
+                            </div>
+                        </div>
+                        <div class="control-row">
+                            <label><i class="ph ph-waves icon icon-cyan"></i> AC</label>
+                            <select id="goal-ac" class="custom-select">
+                                <option value="OFF">OFF</option>
+                                <option value="ON" selected>ON</option>
+                            </select>
+                        </div>
+                        <div class="control-row">
+                            <label><i class="ph ph-lightbulb icon icon-blue"></i> Light</label>
+                            <select id="goal-light" class="custom-select">
+                                <option value="OFF">OFF</option>
+                                <option value="ON" selected>ON</option>
+                            </select>
+                        </div>
+                        <div class="control-row">
+                            <label><i class="ph ph-sun-dim icon icon-yellow"></i> Curtain</label>
+                            <select id="goal-curtain" class="custom-select">
+                                <option value="CLOSED" selected>CLOSED</option>
+                                <option value="OPEN">OPEN</option>
+                            </select>
+                        </div>
+                        <div class="control-row">
+                            <label><i class="ph ph-fan icon icon-teal"></i> Fan</label>
+                            <select id="goal-fan" class="custom-select">
+                                <option value="OFF">OFF</option>
+                                <option value="LOW">LOW</option>
+                                <option value="MEDIUM" selected>MEDIUM</option>
+                                <option value="HIGH">HIGH</option>
+                            </select>
+                        </div>
+                        <div class="control-row">
+                            <label><i class="ph ph-timer icon icon-grey"></i> Time</label>
+                            <select id="goal-time" class="custom-select">
+                                <option value="Morning">Morning</option>
+                                <option value="Afternoon">Afternoon</option>
+                                <option value="Evening" selected>Evening</option>
+                                <option value="Night">Night</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Center Column: Search & Results -->
+            <section class="col col-center">
+                <div class="card algo-card">
+                    <div class="card-header"><i class="ph ph-cpu icon icon-cyan"></i> SEARCH ALGORITHM</div>
+                    <div class="algo-grid">
+                        <div class="algo-option" onclick="selectAlgo(this, 'BFS')">
+                            <i class="ph ph-list-numbers icon-cyan"></i>
+                            <strong>BFS</strong>
+                            <small>Breadth-First</small>
+                        </div>
+                        <div class="algo-option" onclick="selectAlgo(this, 'UCS')">
+                            <i class="ph ph-currency-circle-dollar icon-cyan"></i>
+                            <strong>UCS</strong>
+                            <small>Uniform Cost</small>
+                        </div>
+                        <div class="algo-option active" onclick="selectAlgo(this, 'A*')">
+                            <i class="ph ph-sparkle icon-cyan"></i>
+                            <strong>A*</strong>
+                            <small>A-Star (Recommended)</small>
+                        </div>
+                        <div class="algo-option" onclick="selectAlgo(this, 'GBFS')">
+                            <i class="ph ph-magnet icon-cyan"></i>
+                            <strong>GBFS</strong>
+                            <small>Greedy Best-First</small>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="run-btn" class="run-btn main-run-btn" onclick="runSearch()" style="margin-bottom: 20px;">
+                    <i class="ph ph-play icon"></i> Run Search
+                </button>
+
+                <div class="tabs-nav">
+                    <button id="tab-action-plan" class="tab-btn active" onclick="switchTab('action-plan')">Action
+                        Plan</button>
+                    <button id="tab-state-tree" class="tab-btn" onclick="switchTab('state-tree')">State Tree</button>
+                    <button id="tab-compare" class="tab-btn" onclick="switchTab('compare')">Compare</button>
+                    <button id="tab-analytics" class="tab-btn" onclick="switchTab('analytics')">Analytics</button>
+                </div>
+
+                <!-- Action Plan Panel -->
+                <div id="action-plan-panel" class="tab-panel active">
+                    <div class="card results-card">
+                        <div class="card-header" style="justify-content: center; font-size: 0.75rem;">
+                            ACTION SEQUENCE <span id="algo-label"></span>
+                            <div class="header-stats" id="search-stats" style="display: none;"></div>
+                        </div>
+                        <div id="plan-container" class="plan-list">
+                            <div class="empty-placeholder text-center">
+                                Configure states and run search to generate plan
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="triggered-rules-card" class="card rules-card shadow-sm" style="display: none;">
+                        <div class="card-header"><i class="ph ph-scroll icon"></i> TRIGGERED KNOWLEDGE RULES</div>
+                        <ul id="triggered-rules-list" class="kb-list p-3"></ul>
+                    </div>
+                </div>
+
+                <!-- State Tree Panel -->
+                <div id="state-tree-panel" class="tab-panel">
+                    <div class="card tree-card">
+                        <div class="card-header">
+                            <div><i class="ph ph-tree-structure icon icon-cyan"></i> STATE TREE</div>
+                        </div>
+                        <div id="tree-container" class="tree-viz" style="min-height: 450px;">
+                            <svg id="tree-svg" width="100%" height="450"></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compare Panel -->
+                <div id="compare-panel" class="tab-panel">
+                    <div class="card compare-card">
+                        <div class="card-header"
+                            style="display: flex; justify-content: space-between; align-items: center;">
+                            <div><i class="ph ph-chart-bar icon"></i> ALGORITHM COMPARISON</div>
+                            <button class="run-btn btn-sm" onclick="runComparison()"
+                                style="width: auto; padding: 8px 16px; margin: 0; font-size: 0.9em;">Compare
+                                All</button>
+                        </div>
+                        <div class="compare-table-wrapper">
+                            <table class="compare-table">
+                                <thead>
+                                    <tr>
+                                        <th>Algorithm</th>
+                                        <th>Found</th>
+                                        <th>Path Len</th>
+                                        <th>Cost</th>
+                                        <th>Nodes</th>
+                                        <th>Tree Size</th>
+                                        <th>Efficiency</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="compare-tbody">
+                                    <tr>
+                                        <td colspan="7" class="text-center">Click "Compare All" to run benchmark</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="chart-container">
+                            <div class="chart-label">Nodes Expanded</div>
+                            <div id="nodes-chart" class="bar-chart"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Panel -->
+                <div id="analytics-panel" class="tab-panel">
+                    <div class="card analytics-card">
+                        <div class="card-header"><i class="ph ph-chart-line-up icon"></i> PERFORMANCE ANALYTICS</div>
+                        <div class="analytics-metrics-grid"
+                            style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                            <div class="analytic-mini-card stat-box"
+                                style="padding: 16px; background: rgba(0,0,0,0.1); border-radius: 8px;">
+                                <div class="mini-card-label stat-title">Total Cost</div>
+                                <div class="mini-card-value stat-value" id="analytic-total-cost"
+                                    style="font-size: 1.5em; font-weight: bold;">--</div>
+                                <div class="mini-card-status stat-subtitle" id="analytic-cost-status">Awaiting Data
+                                </div>
+                            </div>
+                            <div class="analytic-mini-card stat-box"
+                                style="padding: 16px; background: rgba(0,0,0,0.1); border-radius: 8px;">
+                                <div class="mini-card-label stat-title">Search Efficiency</div>
+                                <div class="mini-card-value stat-value" id="analytic-efficiency"
+                                    style="font-size: 1.5em; font-weight: bold;">--%</div>
+                                <div class="mini-card-status stat-subtitle">path / explored</div>
+                            </div>
+                            <div class="analytic-mini-card stat-box"
+                                style="padding: 16px; background: rgba(0,0,0,0.1); border-radius: 8px;">
+                                <div class="mini-card-label stat-title">Avg Cost/Step</div>
+                                <div class="mini-card-value stat-value" id="analytic-avg-cost"
+                                    style="font-size: 1.5em; font-weight: bold;">--</div>
+                                <div class="mini-card-status stat-subtitle">energy units</div>
+                            </div>
+                            <div class="analytic-mini-card stat-box"
+                                style="padding: 16px; background: rgba(0,0,0,0.1); border-radius: 8px;">
+                                <div class="mini-card-label stat-title">Pruning Ratio</div>
+                                <div class="mini-card-value stat-value" id="analytic-pruning"
+                                    style="font-size: 1.5em; font-weight: bold;">--%</div>
+                                <div class="mini-card-status stat-subtitle">nodes pruned</div>
+                            </div>
+                        </div>
+
+                        <div class="analytics-sub-section" style="margin-bottom: 24px;">
+                            <h4 class="sub-section-title">Cost Breakdown by Action</h4>
+                            <div id="cost-breakdown-list" class="breakdown-list"></div>
+                        </div>
+
+                        <div class="analytics-sub-section">
+                            <h4 class="sub-section-title">Temperature Journey</h4>
+                            <div class="temp-journey-container"
+                                style="display: flex; align-items: flex-end; gap: 10px; height: 100px; padding-top: 20px;">
+                                <div id="journey-start-label" class="journey-label"
+                                    style="font-size: 0.8em; color: gray;">Start: -</div>
+                                <div id="temp-journey-chart" class="temp-journey-chart"
+                                    style="flex: 1; display: flex; align-items: flex-end; height: 100%; gap: 4px;">
+                                </div>
+                                <div id="journey-end-label" class="journey-label"
+                                    style="font-size: 0.8em; color: gray;">End: -</div>
+                            </div>
+                        </div>
+
+                        <div style="display:none;" id="analytic-utility"></div>
+                        <div style="display:none;" id="analytic-comfort-info"></div>
+                        <div style="display:none;" id="analytic-energy-info"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Insights -->
+            <aside class="col col-right insights-panel">
+                <div class="card rules-card">
+                    <div class="card-header"><i class="ph ph-brain icon"></i> KNOWLEDGE BASE INFERENCE</div>
+                    <ul id="recommendations-list" class="kb-list p-3">
+                        <li class="kb-item text-secondary">
+                            <span style="color: #ff9800; font-weight: bold; margin-right: 10px;">R2</span> IF
+                            Temperature > 30&deg;C <span
+                                style="float: right; color: var(--accent-color);">P:3</span><br>
+                            &rarr; AC Recommended
+                        </li>
+                        <li class="kb-item text-secondary">
+                            <span style="color: #ff9800; font-weight: bold; margin-right: 10px;">R7</span> IF
+                            Temperature > 28&deg;C &and; AC = OFF <span
+                                style="float: right; color: var(--accent-color);">P:2</span><br>
+                            &rarr; Set Fan to High
+                        </li>
+                        <li class="kb-item text-secondary">
+                            <span style="color: #ff9800; font-weight: bold; margin-right: 10px;">R8</span> IF Time =
+                            Evening <span style="float: right; color: var(--accent-color);">P:1</span><br>
+                            &rarr; Turn On Lights
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card utility-card">
+                    <div class="card-header" style="justify-content: center; color: var(--text-secondary);"><i
+                            class="ph ph-gauge icon"></i> UTILITY SCORE</div>
+                    <div class="utility-content">
+                        <div id="utility-placeholder" class="text-center text-secondary"
+                            style="padding: 10px; font-size: 0.9rem;">
+                            Run search to calculate utility
+                        </div>
+                        <div id="utility-results" style="display: none;">
+                            <div class="text-center" style="margin-bottom: 5px;">
+                                <span id="utility-val"
+                                    style="font-size: 2.2rem; color: #ff9800; font-weight: bold;">0.00</span>
+                            </div>
+                            <div class="text-center formula-text"
+                                style="color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 12px;">
+                                U = Comfort &times; 0.6 &minus; Energy &times; 0.4
+                            </div>
+                            <div class="utility-metrics" style="display: flex; flex-direction: column; gap: 8px;">
+                                <div class="metric">
+                                    <span>Comfort Score</span>
+                                    <b id="comfort-stat">0.00</b>
+                                </div>
+                                <div class="metric">
+                                    <span>Energy Cost</span>
+                                    <b id="energy-stat">0.00</b>
+                                </div>
+                                <div class="metric">
+                                    <span>Comfort Weight (0.6)</span>
+                                    <b id="weighted-comfort">0.00</b>
+                                </div>
+                                <div class="metric">
+                                    <span>Energy Penalty (0.4)</span>
+                                    <b id="energy-penalty">0.00</b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card heuristic-card">
+                    <div class="card-header">HEURISTIC FUNCTION</div>
+                    <div class="heuristic-content">
+                        <code class="formula"
+                            style="font-family: monospace; font-size: 0.9em; display: block; margin-bottom: 8px;">h(n) = estimated distance to goal</code>
+                        <p class="formula-desc"
+                            style="font-size: 0.85em; color: var(--text-secondary); margin-bottom: 16px;">=
+                            |&Delta;Temp|/2 + &Delta;AC + &Delta;Light + &Delta;Curtain + &Delta;Fan</p>
+                        <div class="badges" style="display: flex; gap: 10px;">
+                            <span class="badge" style="color: #3fb950; font-size: 0.8em; font-weight: bold;"><i
+                                    class="ph ph-check icon"></i> Admissible</span>
+                            <span class="badge" style="color: #3fb950; font-size: 0.8em; font-weight: bold;"><i
+                                    class="ph ph-check icon"></i> Consistent</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card arch-card">
+                    <div class="card-header">AGENT ARCHITECTURE</div>
+                    <div class="arch-flow">
+                        <span class="arch-node">Percepts</span>
+                        <span class="arch-arrow">&rarr;</span>
+                        <span class="arch-node">State Update</span>
+                        <span class="arch-arrow">&rarr;</span>
+                        <span class="arch-node">Goal Formulation</span>
+                        <span class="arch-arrow">&rarr;</span>
+                        <span class="arch-node">Search</span>
+                        <span class="arch-arrow">&rarr;</span>
+                        <span class="arch-node">Action</span>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
