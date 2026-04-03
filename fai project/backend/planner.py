@@ -177,7 +177,7 @@ def calculate_utility(state: SmartHomeState) -> float:
     # Comfort Score (normalized 0-1)
     # Ideal temp is 24
     temp_diff = abs(state.temperature - 24)
-    comfort = max(0, 1 - (temp_diff / 10.0))
+    comfort = max(0, 100 - (temp_diff * 10))
     
     # Energy Cost (normalized 0-1)
     energy = 0
@@ -187,7 +187,7 @@ def calculate_utility(state: SmartHomeState) -> float:
     elif state.fan == "HIGH": energy += 0.3
     if state.light == "ON": energy += 0.1
     
-    energy = min(1, energy)
+    energy_score = max(0, 100 - (energy * 100))
     
-    utility = (comfort * 0.6) - (energy * 0.4)
-    return utility
+    # Utility = weighted average of Comfort (60%) and Energy Savings (40%)
+    return (comfort * 0.6) + (energy_score * 0.4)

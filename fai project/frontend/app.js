@@ -79,22 +79,19 @@ document.querySelectorAll('.custom-select').forEach(select => {
 
 function onInputChange() {
     updateInsights();
-    // Clear previous results to force re-run
+    // Clear previous search results but keep utility visible
     AppState.lastSearchResult = null;
     AppState.lastTreeData = null;
     AppState.lastCompareData = null;
 
-    // If on Compare tab, we might want to alert the user or auto-clear
-    if (AppState.activeTab === 'compare') {
-        document.getElementById('compare-tbody').innerHTML = '<tr><td colspan="7" class="text-center">Inputs changed. Click "Compare All" to refresh.</td></tr>';
-        document.getElementById('nodes-chart').innerHTML = '';
-    }
-
-    // Hide utility scores until next search
+    // Show utility results immediately (real-time feedback)
     const placeholder = document.getElementById('utility-placeholder');
     const results = document.getElementById('utility-results');
-    if (placeholder) placeholder.style.display = 'block';
-    if (results) results.style.display = 'none';
+    if (placeholder) placeholder.style.display = 'none';
+    if (results) results.style.display = 'block';
+    
+    // Calculate local utility as fallback/instant feedback
+    updateUtility();
 }
 
 window.selectAlgo = function (opt, algo) {
@@ -411,6 +408,7 @@ window.updateInsights = async function () {
 
         const data = await res.json();
 
+        // Update Recommendations
         recommendationsList.innerHTML = data.recommendations.length > 0
             ? data.recommendations.map(r => `
                 <li class="kb-item text-secondary">
@@ -420,17 +418,22 @@ window.updateInsights = async function () {
             `).join('')
             : '<li class="kb-item text-secondary">Environment optimized.</li>';
 
+        // Update Utility from server response
+        if (data.utility !== undefined) {
+             updateUtility(data.utility);
+        }
+
     } catch (err) {
         console.error(err);
     }
 };
 
-function updateUtility() {
+function updateUtility(serverUtility = null) {
     const state = getState('curr');
 
     // 1. Calculations (Mirroring backend)
     const tempDiff = Math.abs(state.temperature - 24);
-    const comfortScore = Math.max(0, 1 - (tempDiff / 10.0)) * 20;
+    const comfortScore = Math.max(0, 100 - (tempDiff * 10)); 
 
     let energyCostRaw = 0;
     if (state.ac === "ON") energyCostRaw += 0.5;
@@ -439,10 +442,10 @@ function updateUtility() {
     else if (state.fan === "HIGH") energyCostRaw += 0.3;
     if (state.light === "ON") energyCostRaw += 0.1;
 
-    const energyCost = Math.min(1, energyCostRaw) * 20;
-    const weightedComfortVal = (comfortScore / 20) * 0.6;
-    const energyPenaltyVal = (energyCost / 20) * 0.4;
-    const finalUtility = weightedComfortVal - energyPenaltyVal;
+    const energyScore = Math.max(0, 50 - (energyCostRaw * 100)) + 50; 
+    const weightedComfortVal = comfortScore * 0.6;
+    const energyPenaltyVal = (energyScore) * 0.4;
+    const finalUtility = weightedComfortVal + energyPenaltyVal;
 
     // 2. DOM Updates
     const placeholder = document.getElementById('utility-placeholder');
@@ -450,11 +453,14 @@ function updateUtility() {
     if (placeholder) placeholder.style.display = 'none';
     if (results) results.style.display = 'block';
 
-    if (utilityValDisplay) utilityValDisplay.textContent = finalUtility.toFixed(2);
-    if (comfortStat) comfortStat.textContent = comfortScore.toFixed(2);
-    if (energyStat) energyStat.textContent = energyCost.toFixed(2);
-    if (weightedComfort) weightedComfort.textContent = weightedComfortVal.toFixed(2);
-    if (energyPenalty) energyPenalty.textContent = energyPenaltyVal.toFixed(2);
+    // Use server utility if provided (for accuracy), otherwise use local calc
+    const displayUtility = serverUtility !== null ? serverUtility : finalUtility;
+
+    if (utilityValDisplay) utilityValDisplay.textContent = displayUtility.toFixed(1) + "%";
+    if (comfortStat) comfortStat.textContent = comfortScore.toFixed(0);
+    if (energyStat) energyStat.textContent = energyScore.toFixed(0);
+    if (weightedComfort) weightedComfort.textContent = (weightedComfortVal).toFixed(1);
+    if (energyPenalty) energyPenalty.textContent = energyPenaltyVal.toFixed(1);
 }
 
 function renderAnalytics(data) {

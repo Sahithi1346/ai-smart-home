@@ -363,7 +363,7 @@
                             </div>
                             <div class="text-center formula-text"
                                 style="color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 12px;">
-                                U = Comfort &times; 0.6 &minus; Energy &times; 0.4
+                                Score = Comfort &times; 0.6 + EnergySavings &times; 0.4
                             </div>
                             <div class="utility-metrics" style="display: flex; flex-direction: column; gap: 8px;">
                                 <div class="metric">
@@ -371,16 +371,16 @@
                                     <b id="comfort-stat">0.00</b>
                                 </div>
                                 <div class="metric">
-                                    <span>Energy Cost</span>
-                                    <b id="energy-stat">0.00</b>
+                                    <span>Energy Savings (100 - Use)</span>
+                                    <b id="energy-stat">0</b>
                                 </div>
                                 <div class="metric">
                                     <span>Comfort Weight (0.6)</span>
-                                    <b id="weighted-comfort">0.00</b>
+                                    <b id="weighted-comfort">0.0</b>
                                 </div>
                                 <div class="metric">
-                                    <span>Energy Penalty (0.4)</span>
-                                    <b id="energy-penalty">0.00</b>
+                                    <span>Savings Bonus (0.4)</span>
+                                    <b id="energy-penalty">0.0</b>
                                 </div>
                             </div>
                         </div>
@@ -424,7 +424,7 @@
 
     <div id="toast" class="toast"></div>
 
-    <script src="/static/app.js"></script>
+    <script src="/static/app.js?v=2.0"></script>
 </body>
 
 </html>
